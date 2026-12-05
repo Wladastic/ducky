@@ -7,7 +7,7 @@
 > being redesigned.
 > **[Click here for the current status →](STATUS.md)**
 
-An XGO-Duck build with cheap Miuzei MF90 servos and two ESP32-S3 boards instead of the Arduino UNO Q and Feetech servos.
+An XGO-Duck build with cheaper Miuzei MF90 servos and a ESP32-S3 board (or two with camera) instead of the Arduino UNO Q and Feetech servos.
 Based on Luwu Dynamics' [xgoduck_hardware](https://github.com/LuwuDynamics/xgoduck_hardware) and
 [xgoduck_rl](https://github.com/LuwuDynamics/xgoduck_rl), which build on Pollen Robotics' Microduck.
 
@@ -23,5 +23,7 @@ Based on Luwu Dynamics' [xgoduck_hardware](https://github.com/LuwuDynamics/xgodu
 ## Licence
 
 - `training/`: changes to `xgoduck_rl`, Apache-2.0 like upstream (`training/LICENSE`).
-- `hardware/`: derived from Luwu's XGO-Duck designs, which have no final licence yet. Their stated intent (see their
-  `LICENSING.md`): personal and educational replication allowed, commercial use only with their permission. The same applies here.
+- `hardware/`: adapted from Luwu Dynamics' XGO-Duck hardware designs, licensed
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (their `LICENSING.md`, since 26.11.2026).
+  This adaptation is shared under the same licence: noncommercial use, credit Luwu Dynamics (and Pollen Robotics'
+  Microduck), share changes alike. The parts are modified for MF90 servos (see the `CHANGES.md` in each print set).
