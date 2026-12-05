@@ -7,7 +7,7 @@
 > being redesigned.
 > **[Click here for the current status →](STATUS.md)**
 
-An XGO-Duck build with cheaper Miuzei MF90 servos and a ESP32-S3 board (or two with camera) instead of the Arduino UNO Q and Feetech servos.
+An XGO-Duck build with cheaper Miuzei MF90 servos and an ESP32-S3 board (or two with camera) instead of the Arduino UNO Q and Feetech servos.
 Based on Luwu Dynamics' [xgoduck_hardware](https://github.com/LuwuDynamics/xgoduck_hardware) and
 [xgoduck_rl](https://github.com/LuwuDynamics/xgoduck_rl), which build on Pollen Robotics' Microduck.
 
@@ -22,8 +22,16 @@ Based on Luwu Dynamics' [xgoduck_hardware](https://github.com/LuwuDynamics/xgodu
 
 ## Licence
 
-- `training/`: changes to `xgoduck_rl`, Apache-2.0 like upstream (`training/LICENSE`).
-- `hardware/`: adapted from Luwu Dynamics' XGO-Duck hardware designs, licensed
-  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (their `LICENSING.md`, since 26.11.2026).
-  This adaptation is shared under the same licence: noncommercial use, credit Luwu Dynamics (and Pollen Robotics'
-  Microduck), share changes alike. The parts are modified for MF90 servos (see the `CHANGES.md` in each print set).
+Copyright © 2026 Wladastic ([github.com/Wladastic](https://github.com/Wladastic)).
+
+- Everything in this repository except `training/` (hardware, generators, firmware, app, docs) is licensed under
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (full text in [`LICENSE`](LICENSE)):
+  - **Attribution:** credit this project (link to this repository) and Luwu Dynamics, and indicate your changes.
+  - **NonCommercial:** no commercial use, no selling of parts, kits or code.
+  - **ShareAlike:** adaptations must be shared under the same licence.
+- `hardware/` is adapted from Luwu Dynamics' XGO-Duck hardware designs
+  ([xgoduck_hardware](https://github.com/LuwuDynamics/xgoduck_hardware), CC BY-NC-SA 4.0 since 26.11.2026, see their
+  `LICENSING.md`), which build on Pollen Robotics' Microduck. The parts are modified for MF90 servos (see the
+  `CHANGES.md` in each print set). For commercial use of the original designs contact Luwu Dynamics.
+- `training/`: changes to [xgoduck_rl](https://github.com/LuwuDynamics/xgoduck_rl), Apache-2.0 like upstream
+  (`training/LICENSE`).
