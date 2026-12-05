@@ -1,0 +1,73 @@
+left_hip_yaw_joint  servo in parent (trunk_base)
+   C left_hip_yaw   #0  part    t   -5.0..  -0.0  ext [26.2 26.  23. ]
+   P trunk_base     #46 bearing t   -2.0..   2.0  ext [22. 22.  4.]
+   P trunk_base     #47 part    t    2.0..   3.0  ext [57. 38.  1.]
+   P trunk_base     #1  part    t   26.0..  42.0  ext [67.7 41.7 32. ]
+left_hip_roll_joint  servo in parent (left_hip_yaw)
+   C left_hip_roll  #0  part    t   -8.0..   0.0  ext [34. 32. 19.]
+   P left_hip_yaw   #2  bearing t   -2.0..   2.0  ext [22. 22.  4.]
+   P left_hip_yaw   #3  part    t    2.0..   3.0  ext [40. 23.  1.]
+   P left_hip_yaw   #0  part    t    2.8..  29.0  ext [26.2 26.  23. ]
+   - trunk_base     #45 part    t   41.5..  43.5  ext [77. 59.  9.]
+   - trunk_base     #49 part    t   43.5..  43.5  ext [74.  53.8 29. ]
+left_hip_pitch_joint  servo in child (left_hip_pitch)
+   - left_hip_yaw   #0  part    t  -20.0.. -11.0  ext [26.2 26.  23. ]
+   - left_hip_yaw   #1  servo   t  -19.1.. -12.5  ext [34. 30. 20.]
+   P left_hip_roll  #0  part    t   -6.0..   0.0  ext [34. 32. 19.]
+   P left_hip_roll  #1  bearing t   -2.0..   2.0  ext [22. 22.  4.]
+   C left_hip_pitch #2  part    t    2.0..   3.0  ext [58.  43.5  1. ]
+   C left_hip_pitch #1  part    t   29.3..  31.5  ext [61.2 47.5 25. ]
+left_knee_joint  servo in parent (left_hip_pitch)
+   - trunk_base     #49 part    t  -19.4.. -18.4  ext [74.  53.8 29. ]
+   C left_knee      #1  part    t   -7.0..   0.0  ext [57.9 20.   7. ]
+   P left_hip_pitch #3  bearing t   -2.0..   2.0  ext [22. 22.  4.]
+   P left_hip_pitch #2  part    t    2.0..   3.0  ext [58.  43.5  1. ]
+   P left_hip_pitch #1  part    t   29.3..  31.5  ext [61.2 47.5 25. ]
+left_ankle_joint  servo in parent (left_knee)
+   C left_ankle     #0  part    t   -4.2..  34.0  ext [54.  40.3 33.8]
+   P left_knee      #1  part    t   26.0..  31.0  ext [57.9 20.   7. ]
+   P left_knee      #2  bearing t   29.2..  32.2  ext [15. 15.  3.]
+neck_pitch_joint  servo in child (neck_pitch)
+   P trunk_base     #1  part    t  -16.9..  -0.5  ext [67.7 41.7 32. ]
+   P trunk_base     #22 part    t   29.5..  44.5  ext [67.7 41.7 32. ]
+head_pitch_joint  servo in parent (neck_pitch)
+   C head_pitch     #0  part    t   -3.0..  32.0  ext [35.  28.3 18. ]
+head_yaw_joint  servo in child (head_yaw)
+   P head_pitch     #0  part    t   -7.5..   0.0  ext [35.  28.3 18. ]
+   C head_yaw       #0  part    t    5.5..  28.0  ext [35.9 34.  22.5]
+head_roll_joint  servo in child (head_roll)
+   P head_yaw       #2  servo   t   -7.9..  -7.9  ext [34. 30. 20.]
+   P head_yaw       #0  part    t   -5.9..   0.0  ext [35.9 34.  22.5]
+   P head_yaw       #3  bearing t   -1.9..   2.1  ext [22. 22.  4.]
+   C head_roll      #1  part    t    2.2..  13.0  ext [68.5 60.5 18.8]
+   C head_roll      #5  part    t    2.4..  42.1  ext [118.9  88.3  16. ]
+   C head_roll      #3  part    t   30.2..  42.1  ext [124.1  88.   48.1]
+right_hip_yaw_joint  servo in parent (trunk_base)
+   C right_hip_yaw  #2  part    t   -5.0..  -0.0  ext [26.2 26.  23. ]
+   P trunk_base     #43 bearing t   -2.0..   2.0  ext [22. 22.  4.]
+   P trunk_base     #47 part    t    2.0..   3.0  ext [57. 38.  1.]
+   P trunk_base     #22 part    t   26.0..  42.0  ext [67.7 41.7 32. ]
+right_hip_roll_joint  servo in parent (right_hip_yaw)
+   C right_hip_roll #1  part    t   -8.0..   0.0  ext [34. 32. 19.]
+   P right_hip_yaw  #0  bearing t   -2.0..   2.0  ext [22. 22.  4.]
+   P right_hip_yaw  #1  part    t    2.0..   3.0  ext [40. 23.  1.]
+   P right_hip_yaw  #2  part    t    2.8..  29.0  ext [26.2 26.  23. ]
+   - trunk_base     #45 part    t   41.5..  43.5  ext [77. 59.  9.]
+   - trunk_base     #49 part    t   43.5..  43.5  ext [74.  53.8 29. ]
+right_hip_pitch_joint  servo in child (right_hip_pitch)
+   - right_hip_yaw  #2  part    t  -20.0.. -11.0  ext [26.2 26.  23. ]
+   - right_hip_yaw  #3  servo   t  -19.1.. -12.5  ext [34. 30. 20.]
+   P right_hip_roll #1  part    t   -6.0..   0.0  ext [34. 32. 19.]
+   P right_hip_roll #0  bearing t   -2.0..   2.0  ext [22. 22.  4.]
+   C right_hip_pitch#1  part    t    2.0..   3.0  ext [58.  43.5  1. ]
+   C right_hip_pitch#4  part    t   29.3..  31.5  ext [61.2 47.5 25. ]
+right_knee_joint  servo in parent (right_hip_pitch)
+   - trunk_base     #49 part    t  -20.0.. -18.4  ext [74.  53.8 29. ]
+   C right_knee     #2  part    t   -7.0..   0.0  ext [57.9 20.   7. ]
+   P right_hip_pitch#0  bearing t   -2.0..   2.0  ext [22. 22.  4.]
+   P right_hip_pitch#1  part    t    2.0..   3.0  ext [58.  43.5  1. ]
+   P right_hip_pitch#4  part    t   29.3..  31.5  ext [61.2 47.5 25. ]
+right_ankle_joint  servo in parent (right_knee)
+   C right_ankle    #0  part    t   -4.2..  34.0  ext [54.  40.3 33.8]
+   P right_knee     #2  part    t   26.0..  31.0  ext [57.9 20.   7. ]
+   P right_knee     #1  bearing t   29.2..  32.2  ext [15. 15.  3.]

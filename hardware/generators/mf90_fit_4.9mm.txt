@@ -1,0 +1,31 @@
+left_hip_yaw_joint: 1910 case u -9.5..24.5; MF90 case u -4.9..17.7
+left_hip_roll_joint: 1910 case u -9.5..24.5; MF90 case u -4.9..17.7
+    blocks MF90 case at t  26.0.. 29.0 (overshoot  6.7 mm): left_hip_yaw#0 part -> ? (~V2_STANDARD_xgoduckV5_4.stl)
+left_hip_pitch_joint: 1910 case u -9.5..24.5; MF90 case u -4.9..17.7
+    blocks MF90 case at t  29.5.. 31.5 (overshoot  3.2 mm): left_hip_pitch#1 part -> ? (~V2_STANDARD_THIGH_RIGHT_SHELL.stl)
+left_knee_joint: 1910 case u -9.5..24.5; MF90 case u -4.9..17.7
+    blocks MF90 case at t  29.5.. 31.5 (overshoot  3.2 mm): left_hip_pitch#1 part -> ? (~V2_STANDARD_THIGH_RIGHT_SHELL.stl)
+left_ankle_joint: 1910 case u -9.7..24.7; MF90 case u -4.9..17.7
+    blocks MF90 case at t  26.0.. 31.0 (overshoot  6.7 mm): left_knee#1 part -> V2_STANDARD_2x_SHANK_01.stl
+    blocks MF90 case at t  29.2.. 32.2 (overshoot  3.5 mm): left_knee#2 bearing -> ? (~V2_STANDARD_2x_ankle_axis_01.stl)
+    blocks MF90 case at t  29.4.. 32.7 (overshoot  3.3 mm): left_ankle#0 part -> ? (~V2_STANDARD_LEFT_FOOT.stl)
+neck_pitch_joint: 1910 case u -9.5..24.5; MF90 case u -4.9..17.7
+    blocks MF90 case at t  29.5.. 32.5 (overshoot  3.2 mm): trunk_base#22 part -> ? (~V2_STANDARD_xgoduckV5_1_01.stl)
+head_pitch_joint: 1910 case u -9.5..24.5; MF90 case u -4.9..17.7
+    blocks MF90 case at t  29.0.. 32.0 (overshoot  3.7 mm): head_pitch#0 part -> V2_STANDARD_HEAD_PITCH.stl
+head_yaw_joint: 1910 case u -9.5..24.5; MF90 case u -4.9..17.7
+    blocks MF90 case at t  26.0.. 28.0 (overshoot  6.7 mm): head_yaw#0 part -> V2_STANDARD_head_yaw.stl
+head_roll_joint: 1910 case u -9.5..24.5; MF90 case u -4.9..17.7
+    blocks MF90 case at t  26.2.. 29.7 (overshoot  6.5 mm): head_roll#5 part -> V2_STANDARD_HEAD_PLATFORM.stl
+    blocks MF90 case at t  30.2.. 32.6 (overshoot  2.5 mm): head_roll#3 part -> V2_STANDARD_HEAD_COVER.stl
+right_hip_yaw_joint: 1910 case u -9.5..24.5; MF90 case u -4.9..17.7
+right_hip_roll_joint: 1910 case u -9.5..24.5; MF90 case u -4.9..17.7
+    blocks MF90 case at t  26.0.. 29.0 (overshoot  6.7 mm): right_hip_yaw#2 part -> ? (~V2_STANDARD_xgoduckV5_4.stl)
+right_hip_pitch_joint: 1910 case u -9.5..24.5; MF90 case u -4.9..17.7
+    blocks MF90 case at t  29.5.. 31.5 (overshoot  3.2 mm): right_hip_pitch#4 part -> ? (~V2_STANDARD_THIGH_RIGHT_SHELL.stl)
+right_knee_joint: 1910 case u -9.5..24.5; MF90 case u -4.9..17.7
+    blocks MF90 case at t  29.5.. 31.5 (overshoot  3.2 mm): right_hip_pitch#4 part -> ? (~V2_STANDARD_THIGH_RIGHT_SHELL.stl)
+right_ankle_joint: 1910 case u -9.7..24.7; MF90 case u -4.9..17.7
+    blocks MF90 case at t  26.0.. 31.0 (overshoot  6.7 mm): right_knee#2 part -> V2_STANDARD_2x_SHANK_01.stl
+    blocks MF90 case at t  29.2.. 32.2 (overshoot  3.5 mm): right_knee#1 bearing -> ? (~V2_STANDARD_2x_ankle_axis_01.stl)
+    blocks MF90 case at t  29.4.. 32.7 (overshoot  3.3 mm): right_ankle#0 part -> ? (~V2_STANDARD_LEFT_FOOT.stl)

@@ -1,0 +1,520 @@
+<title>Ducky Trunk Wiring</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; the board drawing and tables scroll inside their own boxes on a phone. */
+:root {
+  --bg: #f5f6f4; --panel: #ffffff; --fg: #1d2420; --muted: #5d6b63; --line: #d5dbd6;
+  --board: #c9b27c; --board-hole: #8d7a4c; --devkit: #2f3b45; --devkit-fg: #e8eef2;
+  --copper: #b8692e;
+  --n-5v: #d23c3c; --n-gnd: #333a36; --n-3v3: #e08a1e; --n-i2c: #2f6fd0; --n-i2s: #8b4cc9; --n-mic: #c04a9a;
+  --n-uart: #158f88; --n-bat: #a6801a;
+  --warn-bg: #fff4e0; --warn-fg: #6b4a00;
+  --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151a17; --panel: #1d2420; --fg: #e4ebe6; --muted: #9aa8a0; --line: #34403a;
+  --board: #6e6040; --board-hole: #3b3322; --devkit: #0e1418; --devkit-fg: #d9e3ea; --copper: #e08b4a;
+  --n-5v: #ff6b6b; --n-gnd: #c3ccc6; --n-3v3: #ffb04a; --n-i2c: #6aa4ff; --n-i2s: #b98af0; --n-mic: #ec7cc6;
+  --n-uart: #3fc6bd; --n-bat: #e0b84a; --warn-bg: #3a2e12; --warn-fg: #ffd98a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #151a17; --panel: #1d2420; --fg: #e4ebe6; --muted: #9aa8a0; --line: #34403a;
+  --board: #6e6040; --board-hole: #3b3322; --devkit: #0e1418; --devkit-fg: #d9e3ea; --copper: #e08b4a;
+  --n-5v: #ff6b6b; --n-gnd: #c3ccc6; --n-3v3: #ffb04a; --n-i2c: #6aa4ff; --n-i2s: #b98af0; --n-mic: #ec7cc6;
+  --n-uart: #3fc6bd; --n-bat: #e0b84a; --warn-bg: #3a2e12; --warn-fg: #ffd98a; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 48px; }
+main { max-width: 860px; margin: 0 auto; display: grid; gap: 28px; }
+h1 { font-size: 1.7rem; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 1.15rem; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+section { display: grid; gap: 12px; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.scroll { overflow-x: auto; }
+.warn { background: var(--warn-bg); color: var(--warn-fg); border-radius: 8px; padding: 12px 14px; display: grid; gap: 6px; }
+.warn b { font-weight: 600; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; }
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 0.9rem; }
+.controls label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.flip { font: inherit; font-size: 0.9rem; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+.flip[aria-pressed="true"] { background: var(--fg); color: var(--panel); }
+ol, ul { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; max-width: 68ch; }
+svg text { font-family: var(--mono); }
+.note { font-size: 0.85rem; color: var(--muted); }
+</style>
+
+<main>
+  <header style="display:grid;gap:8px">
+    <h1>Ducky trunk wiring</h1>
+    <p class="lede">Power, the perfboard and where everything sits in <span class="mono">ELECTRONICS_CASE</span> (Ducky V2.10, firmware pins from <span class="mono">trunk/config.h</span>). Plan, not yet built: check the two marked points before soldering. Pins changed on 19.11. evening (flash the new trunk firmware). <b>v5, 25.11.:</b> mic and amp sit in the head and hang on the head board, not on this perfboard (flash both boards).</p>
+  </header>
+
+  <div class="warn">
+    <div><b>Before soldering, check:</b></div>
+    <ul>
+      <li>The DevKit pin names on its silkscreen match the left/right rows below (ESP32-S3-DevKitC-1 layout; most N16R8 dual-USB-C boards use it). The two rows should be <b>10 holes apart</b> (25.4 mm), in columns 8 and 18.</li>
+      <li>Each TSR 1-2450 on the battery with nothing on its output: <b>5.0 V</b> between +Vout and GND, and it stays cold. Pin 1 (+Vin) is under the dot on its label.</li>
+      <li>Which wide face of the TSR the pins sit closer to (2.0 mm, the other face 5.5 mm): checked 29.11.: the pins sit 2.0 mm from the <b>label</b> face. Pin 1 (+Vin) is the leg under the label dot, on the <b>left</b> seen from the label. So with pin 1 in the gold hole (marked 1, R3 / K2), the DevKit's label faces row V (body towards row A, over rows P–R), the head's label faces the DevKit (body over the board edge). 29.11.: both were soldered the other way round first and get turned.</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2>Power</h2>
+    <div class="panel scroll">
+      <svg id="power" viewBox="0 0 760 300" width="760" height="300" role="img" aria-label="Power diagram: battery through the fuse and the switch to the UBEC (servos) and two TSR 1-2450 (5 V for the DevKit and the head)"></svg>
+    </div>
+    <p class="note">The UBEC's two output plugs are the same rail split over two leads: both go into the PCA9685's V+ terminal (the third pin of each plug is empty, that is normal). The servo rail never feeds the ESPs or the amp: the amp takes at most 5.5 V, and 15 servos starting at once pull the rail down far enough to reset an ESP. Battery sense taps after the switch, so the divider draws nothing when he is off.</p>
+  </section>
+
+  <section>
+    <h2>Power splitter (small board, 29.11.)</h2>
+    <p class="lede">Takes the battery, loops + out to the switch and back (its two leads soldered straight into the board), and splits the switched + and GND into the perfboard (TSRs, sense divider) and the UBEC (servos). Screw terminals only, so nothing hangs off the switch lugs.</p>
+    <div class="panel scroll">
+      <svg id="splitter" viewBox="0 0 700 496" width="700" height="496" role="img" aria-label="Power splitter: three 2-pole screw terminals and two soldered switch leads stacked on a 6 x 17 hole board: battery in, switch loop, perfboard out, UBEC out">
+      <rect x="234" y="24" width="162" height="448" rx="5" fill="var(--board)"/>
+      <text x="250" y="18" text-anchor="middle" font-size="11" fill="var(--muted)">1</text>
+      <text x="276" y="18" text-anchor="middle" font-size="11" fill="var(--muted)">2</text>
+      <text x="302" y="18" text-anchor="middle" font-size="11" fill="var(--muted)">3</text>
+      <text x="328" y="18" text-anchor="middle" font-size="11" fill="var(--muted)">4</text>
+      <text x="354" y="18" text-anchor="middle" font-size="11" fill="var(--muted)">5</text>
+      <text x="380" y="18" text-anchor="middle" font-size="11" fill="var(--muted)">6</text>
+      <text x="406" y="44" font-size="10" fill="var(--muted)">1</text>
+      <circle cx="250" cy="40" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="40" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="40" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="40" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="40" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="40" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="70" font-size="10" fill="var(--muted)">2</text>
+      <circle cx="250" cy="66" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="66" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="66" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="66" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="66" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="66" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="96" font-size="10" fill="var(--muted)">3</text>
+      <circle cx="250" cy="92" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="92" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="92" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="92" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="92" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="92" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="122" font-size="10" fill="var(--muted)">4</text>
+      <circle cx="250" cy="118" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="118" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="118" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="118" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="118" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="118" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="148" font-size="10" fill="var(--muted)">5</text>
+      <circle cx="250" cy="144" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="144" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="144" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="144" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="144" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="144" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="174" font-size="10" fill="var(--muted)">6</text>
+      <circle cx="250" cy="170" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="170" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="170" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="170" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="170" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="170" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="200" font-size="10" fill="var(--muted)">7</text>
+      <circle cx="250" cy="196" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="196" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="196" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="196" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="196" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="196" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="226" font-size="10" fill="var(--muted)">8</text>
+      <circle cx="250" cy="222" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="222" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="222" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="222" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="222" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="222" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="252" font-size="10" fill="var(--muted)">9</text>
+      <circle cx="250" cy="248" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="248" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="248" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="248" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="248" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="248" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="278" font-size="10" fill="var(--muted)">10</text>
+      <circle cx="250" cy="274" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="274" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="274" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="274" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="274" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="274" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="304" font-size="10" fill="var(--muted)">11</text>
+      <circle cx="250" cy="300" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="300" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="300" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="300" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="300" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="300" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="330" font-size="10" fill="var(--muted)">12</text>
+      <circle cx="250" cy="326" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="326" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="326" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="326" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="326" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="326" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="356" font-size="10" fill="var(--muted)">13</text>
+      <circle cx="250" cy="352" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="352" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="352" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="352" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="352" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="352" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="382" font-size="10" fill="var(--muted)">14</text>
+      <circle cx="250" cy="378" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="378" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="378" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="378" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="378" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="378" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="408" font-size="10" fill="var(--muted)">15</text>
+      <circle cx="250" cy="404" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="404" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="404" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="404" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="404" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="404" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="434" font-size="10" fill="var(--muted)">16</text>
+      <circle cx="250" cy="430" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="430" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="430" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="430" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="430" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="430" r="3.2" fill="var(--board-hole)"/>
+      <text x="406" y="460" font-size="10" fill="var(--muted)">17</text>
+      <circle cx="250" cy="456" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="276" cy="456" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="302" cy="456" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="328" cy="456" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="354" cy="456" r="3.2" fill="var(--board-hole)"/>
+      <circle cx="380" cy="456" r="3.2" fill="var(--board-hole)"/>
+      <path d="M302,66 L250,66 L250,170 L302,170" fill="none" stroke="var(--n-bat)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 5" opacity="0.9"/>
+      <path d="M302,222 L250,222 L250,378" fill="none" stroke="var(--n-5v)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 5" opacity="0.9"/>
+      <path d="M302,274 L250,274" fill="none" stroke="var(--n-5v)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 5" opacity="0.9"/>
+      <path d="M302,378 L250,378" fill="none" stroke="var(--n-5v)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 5" opacity="0.9"/>
+      <path d="M302,118 L354,118 L354,430 L302,430" fill="none" stroke="var(--n-gnd)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 5" opacity="0.9"/>
+      <path d="M302,326 L354,326" fill="none" stroke="var(--n-gnd)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 5" opacity="0.9"/>
+      <rect x="264.3" y="43" width="74.09999999999997" height="98" rx="3" fill="var(--n-i2c)" fill-opacity="0.18" stroke="var(--n-i2c)" stroke-width="1.6"/>
+      <rect x="260.3" y="59" width="12" height="14" rx="2" fill="var(--panel)" stroke="var(--n-i2c)" stroke-width="1.4"/>
+      <circle cx="302" cy="66" r="5" fill="var(--n-bat)" stroke="var(--fg)" stroke-width="1"/>
+      <text x="224" y="76" text-anchor="end" font-size="11" fill="var(--fg)">+ battery</text>
+      <path d="M228,72 L258.3,66" stroke="var(--muted)" stroke-width="1" fill="none"/>
+      <rect x="260.3" y="111" width="12" height="14" rx="2" fill="var(--panel)" stroke="var(--n-i2c)" stroke-width="1.4"/>
+      <circle cx="302" cy="118" r="5" fill="var(--n-gnd)" stroke="var(--fg)" stroke-width="1"/>
+      <text x="224" y="122" text-anchor="end" font-size="11" fill="var(--fg)">− battery</text>
+      <path d="M228,118 L258.3,118" stroke="var(--muted)" stroke-width="1" fill="none"/>
+      <text x="224" y="58" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--fg)">IN (battery)</text>
+      <circle cx="302" cy="170" r="5" fill="var(--n-bat)" stroke="var(--fg)" stroke-width="1"/>
+      <text x="224" y="180" text-anchor="end" font-size="11" fill="var(--fg)">to the switch</text>
+      <path d="M228,176 L258.3,170" stroke="var(--muted)" stroke-width="1" fill="none"/>
+      <circle cx="302" cy="222" r="5" fill="var(--n-5v)" stroke="var(--fg)" stroke-width="1"/>
+      <text x="224" y="226" text-anchor="end" font-size="11" fill="var(--fg)">back from the switch</text>
+      <path d="M228,222 L258.3,222" stroke="var(--muted)" stroke-width="1" fill="none"/>
+      <text x="224" y="162" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--fg)">SWITCH (soldered)</text>
+      <rect x="264.3" y="251" width="74.09999999999997" height="98" rx="3" fill="var(--n-i2c)" fill-opacity="0.18" stroke="var(--n-i2c)" stroke-width="1.6"/>
+      <rect x="260.3" y="267" width="12" height="14" rx="2" fill="var(--panel)" stroke="var(--n-i2c)" stroke-width="1.4"/>
+      <circle cx="302" cy="274" r="5" fill="var(--n-5v)" stroke="var(--fg)" stroke-width="1"/>
+      <text x="224" y="284" text-anchor="end" font-size="11" fill="var(--fg)">+ to O3</text>
+      <path d="M228,280 L258.3,274" stroke="var(--muted)" stroke-width="1" fill="none"/>
+      <rect x="260.3" y="319" width="12" height="14" rx="2" fill="var(--panel)" stroke="var(--n-i2c)" stroke-width="1.4"/>
+      <circle cx="302" cy="326" r="5" fill="var(--n-gnd)" stroke="var(--fg)" stroke-width="1"/>
+      <text x="224" y="330" text-anchor="end" font-size="11" fill="var(--fg)">− to O2</text>
+      <path d="M228,326 L258.3,326" stroke="var(--muted)" stroke-width="1" fill="none"/>
+      <text x="224" y="266" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--fg)">BOARD</text>
+      <rect x="264.3" y="355" width="74.09999999999997" height="98" rx="3" fill="var(--n-i2c)" fill-opacity="0.18" stroke="var(--n-i2c)" stroke-width="1.6"/>
+      <rect x="260.3" y="371" width="12" height="14" rx="2" fill="var(--panel)" stroke="var(--n-i2c)" stroke-width="1.4"/>
+      <circle cx="302" cy="378" r="5" fill="var(--n-5v)" stroke="var(--fg)" stroke-width="1"/>
+      <text x="224" y="388" text-anchor="end" font-size="11" fill="var(--fg)">+ to UBEC in</text>
+      <path d="M228,384 L258.3,378" stroke="var(--muted)" stroke-width="1" fill="none"/>
+      <rect x="260.3" y="423" width="12" height="14" rx="2" fill="var(--panel)" stroke="var(--n-i2c)" stroke-width="1.4"/>
+      <circle cx="302" cy="430" r="5" fill="var(--n-gnd)" stroke="var(--fg)" stroke-width="1"/>
+      <text x="224" y="434" text-anchor="end" font-size="11" fill="var(--fg)">− to UBEC in</text>
+      <path d="M228,430 L258.3,430" stroke="var(--muted)" stroke-width="1" fill="none"/>
+      <text x="224" y="370" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--fg)">UBEC</text>
+      <line x1="428" y1="92" x2="456" y2="92" stroke="var(--n-bat)" stroke-width="5" stroke-dasharray="9 5"/>
+      <text x="464" y="96" font-size="11" fill="var(--fg)">battery + before the switch</text>
+      <line x1="428" y1="144" x2="456" y2="144" stroke="var(--n-5v)" stroke-width="5" stroke-dasharray="9 5"/>
+      <text x="464" y="148" font-size="11" fill="var(--fg)">+ after the switch</text>
+      <line x1="428" y1="196" x2="456" y2="196" stroke="var(--n-gnd)" stroke-width="5" stroke-dasharray="9 5"/>
+      <text x="464" y="200" font-size="11" fill="var(--fg)">− (GND)</text>
+      <text x="428" y="252" font-size="11" fill="var(--fg)">dashed = bare wire on the back</text>
+      <rect x="428" y="292" width="28" height="16" rx="3" fill="var(--n-i2c)" fill-opacity="0.18" stroke="var(--n-i2c)" stroke-width="1.6"/>
+      <text x="464" y="304" font-size="11" fill="var(--fg)">2-pole screw terminal (5.08 mm),</text>
+      <text x="464" y="319" font-size="11" fill="var(--fg)">openings face the board edge (left)</text>
+      <text x="428" y="378" font-size="11" fill="var(--muted)">Seen from the component side.</text>
+      <text x="428" y="404" font-size="11" fill="var(--muted)">Row 7, column 1 stays empty.</text>
+      </svg>
+    </div>
+    <ol>
+      <li>Cut the small board to <b>6 × 17 holes</b>.</li>
+      <li>Three 2-pole terminals and the two switch leads, all in <b>column 3</b>: terminal IN at rows 2/4, the switch leads soldered into rows 6 and 8, terminal BOARD at 10/12, terminal UBEC at 14/16. Openings towards column 1 (board edge), where the leads come in.</li>
+      <li>Back, bare wire soldered at every hole (the current runs in the wire, not the pads):
+        <b>battery +</b>: row 2 and row 6 left to column 1, column 1 rows 2–6.
+        <b>switched +</b>: rows 8, 10, 14 left to column 1, column 1 rows 8–14.
+        <b>−</b>: rows 4, 12, 16 right to column 5, column 5 rows 4–16.
+        <b>Column 1, row 7 stays empty</b>: it is the gap between battery + and switched +, the switch bridges it.</li>
+      <li>Mark <b>+</b> and the switch terminal on the board edge with a pen.</li>
+      <li>Leads: IN from the battery; SWITCH: the two leads from the toggle switch, stripped ends through rows 6 and 8 (column 3) and soldered to the rails on the back, a dab of hot glue over the insulation on top (which lead goes to which lug does not matter for a simple on/off switch); BOARD to O3 (+) / O2 (−), thin lead is enough (under 1 A); UBEC as thick as the battery lead (servo current, several A). Battery and switch leads as thick as the UBEC's.</li>
+      <li>Check with the ohmmeter before the battery goes on: + to − open everywhere; switch off: row 2 to row 10 open; switch on: 0 Ω.</li>
+    </ol>
+    <p class="note">Terminals with 3.5 mm pitch do not fit the 2.54 grid; this plan is for 5.08 mm (pins two holes apart). Fix the small board in the case (tape or a screw) so it does not hang on its leads.</p>
+  </section>
+
+  <section>
+    <h2>Perfboard (5 × 7 cm cut to 50 × 64 mm: 18 columns × rows A–V)</h2>
+    <p>Seen from the component side, USB-C end at the bottom. Rows are the board's printed letters along its length (A–V used). Cut the board through the holes of row X (W stays as the edge margin, about 64 mm are left); the corner holes at the A end sit on two of the case standoffs, mark the other two through the board in the case and drill 2 mm. The long pads along the short edges are not used. Columns are counted 1–18 across from the left. The DevKit sits on the right (its pins in columns 8 and 18), the plugs on the left. Every signal the firmware uses is on the DevKit's left row, so each one runs straight left along its own row of holes, and nothing crosses. Traces are solder bridges or bare wire from hole to hole on the solder side; no hole carries two signals.</p>
+    <p>The DevKit sits in two 22-pin socket strips (8.5 mm; with the DevKit in, its board is 11 mm above the perfboard), so it comes out without desoldering. Underneath, between its rows, sits the GY-521 IMU, lying across, chip side up: its 8-pin row in row C, columns 9–16 (INT at C9, VCC at C16, column 17 stays free), the board reaching towards the USB end, its pins clipped short on top. Only SDA, SCL, GND and VCC are wired (C13–C16); INT, AD0, XCL, XDA stay open (AD0 open = address 0x68). If it does not fit there, it can sit behind the board instead (3.5 mm there): same holes, same traces, tape over the traces it covers. Solder the IMU and its traces before the DevKit goes in; its axes get mapped afterwards with <span class="mono">/api/imu_map</span>.</p>
+    <p><b>5 V (v4, 22.11.)</b>: the MP1584 is gone. Two Traco TSR 1-2450 (5 V, 1 A, short-circuit proof, 11.7 × 7.5 × 10.1 mm) stand upright left of the DevKit, one per ESP, so the head and the DevKit never share a converter. Pins: 1 +Vin (dot), 2 GND, 3 +Vout. <b>DevKit's</b>: R3 +Vin (dot), R4 GND, R5 +Vout, its label towards row V, its body towards row A; it feeds the DevKit's 5V (U8). <b>Head's</b>: K2 +Vin (dot), J2 GND, I2 +Vout, its label towards the DevKit, its body over the board edge (columns 1–2, rows H–L); its output goes only to the head lead at G2 (5V) / G1 (GND); in the head it feeds the head board and the amp. Both take the battery from the BAT+ lead at O3 (after the switch; GND at O2), which also feeds the sense divider. The two 5 V outputs never touch.</p>
+    <div class="controls"><button class="flip" id="flip" type="button" aria-pressed="false">Solder side (mirrored)</button><span class="note" id="flipnote"></span></div>
+    <div class="legend" id="legend"></div>
+    <div class="panel scroll">
+      <svg id="board" role="img" aria-label="Perfboard layout: DevKit on the right, plugs on the left, straight traces"></svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>Traces</h2>
+    <p class="note">Corners in order; each run is a straight line of bridged holes. Resistors stand upright (one leg in each hole).</p>
+    <div class="panel scroll"><table id="wires"><thead><tr><th>Signal</th><th>DevKit pin</th><th>Run</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Cables leaving the board</h2>
+    <div class="panel scroll"><table>
+      <thead><tr><th>Plug on the board</th><th>Goes to</th><th>Wires</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">C2–F2</td><td>PCA9685 (I2C 0x40)</td><td>3V3 (VCC), GND, SDA, SCL. PCA's own V+ comes from the UBEC, not from here.</td></tr>
+        <tr><td class="mono">C9–C16</td><td>GY-521 IMU (0x68), on the board under the DevKit</td><td>no cable: SDA C13, SCL C14, GND C15, VCC C16</td></tr>
+        <tr><td class="mono">C3–F3</td><td>VL53L0X in <span class="mono">FACE_TOF</span>, through the neck</td><td>3V3, GND, SDA, SCL</td></tr>
+        <tr><td class="mono">C4–F4</td><td>spare (second ToF, OLED)</td><td>3V3, GND, SDA, SCL</td></tr>
+        <tr><td class="mono">J6–K6</td><td>Head ESP32-S3-CAM, through the neck</td><td>TX → head RX (its GPIO42), RX ← head TX (its GPIO41)</td></tr>
+        <tr><td class="mono">G2 (5V), G1 (GND)</td><td>Head board power, through the neck</td><td>5V from the head's TSR, GND</td></tr>
+        <tr><td class="mono">O3 (+), O2 (−)</td><td>Battery after the fuse and the main switch</td><td>BAT+, GND: feeds both TSR and the sense divider (~0.7 A, use the thicker wire)</td></tr>
+        <tr><td class="mono">R3–R5, I2–K2</td><td>the two TSR 1-2450, standing on the board</td><td>no cable: soldered in, pin 1 (+Vin) where the plan shows "1"</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">The neck cable carries 8 wires: 4 for the head board, 4 for the ToF. Mic and amp sit in the head and hang on the head board (next section), so nothing of them runs through the neck. All leads are soldered (no Dupont); the DevKit comes out of its socket strips.</p>
+  </section>
+
+  <section>
+    <h2>Head board: mic and amp (v5, 25.11.)</h2>
+    <p>The ESP32-S3-CAM brings out only these pins: left row (top to bottom, camera facing you) 5V, GND, IO46, IO45, IO42, IO41, IO21, IO14; right row 3V3, IO2, IO0, GND, 3V3, U0R, U0T, EN. IO41/IO42 carry the trunk link. The board schematic (ESP32CAM_V1.1) shows IO2, IO14, IO21 and IO46 going only to the headers (white LED on IO1, TF slot on IO38–40). Mic and amp share one I2S port, so BCLK and WS each go to both (firmware <span class="mono">firmware/cam/audio.h</span>).</p>
+    <div class="panel scroll"><table>
+      <thead><tr><th>Head pin</th><th>MAX98357A (amp)</th><th>INMP441 (mic)</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">IO14</td><td>BCLK</td><td>SCK</td></tr>
+        <tr><td class="mono">IO21</td><td>LRC</td><td>WS</td></tr>
+        <tr><td class="mono">IO46</td><td>DIN</td><td>–</td></tr>
+        <tr><td class="mono">IO2</td><td>–</td><td>SD</td></tr>
+        <tr><td class="mono">5V</td><td>VIN</td><td>–</td></tr>
+        <tr><td class="mono">3V3</td><td>–</td><td>VDD</td></tr>
+        <tr><td class="mono">GND</td><td>GND</td><td>GND and L/R</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>Leave free:</b> IO0 and IO45 (boot straps: IO45 high at power-up switches the flash to 1.8 V and the board does not start), U0R/U0T (flashing), EN.</li>
+      <li><b>5V and GND:</b> the neck lead from the head's TSR goes to the board's 5V/GND pins; the amp's VIN/GND branch off right there (solder both wires into the same joint). The second GND and 3V3 pins on the right row serve the mic.</li>
+      <li><b>Amp:</b> SD and GAIN stay open (on, 9 dB, left+right mix). Speaker on its + / − screw terminal, never to GND. The head's TSR gives 1 A for board, camera, Wi-Fi and amp together, so the firmware plays at half amplitude.</li>
+      <li><b>Mic:</b> its hole facing out of the head; L/R to GND puts it in the left slot, which the firmware reads.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>In the case</h2>
+    <div class="panel scroll">
+      <svg id="case" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="Side section of the electronics case V2.10"></svg>
+    </div>
+    <ul>
+      <li><b>Case</b> (Ducky V2.10, <span class="mono">ELECTRONICS_CASE</span> + <span class="mono">ELECTRONICS_LID</span>): open tray on the battery holder's back, 32 mm deep, the lid screwed on from behind. The 3D view in Duck Menu (Ducky V2.10) shows every part in place.</li>
+      <li><b>Perfboard</b>: lying across on 4 M2 standoffs, component side to the back. The plan above turned a quarter left: its row A to the duck's left, the DevKit (columns 8–18) at the top, its USB-C end to the duck's <b>right</b>, through the slot in the right wall. The IMU sits on the board under the DevKit.</li>
+      <li><b>PCA9685</b>: flat under the perfboard, chip side down, servo plugs pointing down; the servo leads leave through the two floor windows. 4 M2.5 from above into brackets and posts: put it in before the perfboard.</li>
+      <li><b>Power</b>: the UBEC on its adhesive pad on the inside of the lid, the two TSR 1-2450 standing on the perfboard left of the DevKit (10.1 mm high, the lid side has about 17 mm). A 5 A blade fuse in an inline holder right at battery +, before the switch. Both switches in the right wall under the USB slot. Battery leads (V2.13, contacts at the top of the holder): from the top plate straight back through two 4 mm holes in the case front plate (16.7 mm left/right of the middle, 3.9 mm under the top edge), then down between front plate and perfboard. <b>+ is on the duck's left</b> since V2.13.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Battery level without a display</h2>
+    <p>A display needs a window in the case and pins. The level already shows in Duck Menu and on <span class="mono">ducky.local</span>, he says when he is tired (6.4 V) and goes to sleep at 6.2 V. For a glance at the duck itself, the DevKit's own RGB LED can show it as a colour (green, yellow, red) for free. A 0.96" I2C OLED (~3 €) would fit on the spare plug later, for example as eyes.</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const ROUTE = {"pins":{"H1":["3V3","3V3","devkit"],"H2":["3V3","3V3","devkit"],"H3":[null,"RST","devkit"],"H4":[null,"IO4","devkit"],"H5":["SDA","IO5","devkit"],"H6":["SCL","IO6","devkit"],"H7":[null,"IO7","devkit"],"H8":[null,"IO15","devkit"],"H9":[null,"IO16","devkit"],"H10":["TX","IO17","devkit"],"H11":["RX","IO18","devkit"],"H12":["BAT_TAP","IO8","devkit"],"H13":[null,"IO3","devkit"],"H14":[null,"IO46","devkit"],"H15":[null,"IO9","devkit"],"H16":[null,"IO10","devkit"],"H17":[null,"IO11","devkit"],"H18":[null,"IO12","devkit"],"H19":[null,"IO13","devkit"],"H20":[null,"IO14","devkit"],"H21":["5V","5V","devkit"],"H22":["GND","GND","devkit"],"R1":["GND","GND","devkit"],"R2":[null,"TX","devkit"],"R3":[null,"RX","devkit"],"R4":[null,"IO1","devkit"],"R5":[null,"IO2","devkit"],"R6":[null,"IO42","devkit"],"R7":[null,"IO41","devkit"],"R8":[null,"IO40","devkit"],"R9":[null,"IO39","devkit"],"R10":[null,"IO38","devkit"],"R11":[null,"IO37","devkit"],"R12":[null,"IO36","devkit"],"R13":[null,"IO35","devkit"],"R14":[null,"IO0","devkit"],"R15":[null,"IO45","devkit"],"R16":[null,"IO48","devkit"],"R17":[null,"IO47","devkit"],"R18":[null,"IO21","devkit"],"R19":[null,"IO20","devkit"],"R20":[null,"IO19","devkit"],"R21":["GND","GND","devkit"],"R22":["GND","GND","devkit"],"B3":["3V3","3V3","i2c_PCA"],"B4":["GND","GND","i2c_PCA"],"B5":["SDA","SDA","i2c_PCA"],"B6":["SCL","SCL","i2c_PCA"],"C3":["3V3","3V3","i2c_ToF"],"C4":["GND","GND","i2c_ToF"],"C5":["SDA","SDA","i2c_ToF"],"C6":["SCL","SCL","i2c_ToF"],"D3":["3V3","3V3","i2c_spare"],"D4":["GND","GND","i2c_spare"],"D5":["SDA","SDA","i2c_spare"],"D6":["SCL","SCL","i2c_spare"],"F10":["TX","TX","head"],"F11":["RX","RX","head"],"E12":["BAT_TAP","100k","r100k"],"E13":["BAT_P","100k","r100k"],"F12":["BAT_TAP","33k","r33k"],"F13":["GND","33k","r33k"],"C15":["BAT_P","BAT+","bat"],"B15":["GND","GND","bat"],"I3":[null,"INT","imu"],"J3":[null,"AD0","imu"],"K3":[null,"XCL","imu"],"L3":[null,"XDA","imu"],"M3":["SDA","SDA","imu"],"N3":["SCL","SCL","imu"],"O3":["GND","GND","imu"],"P3":["3V3","VCC","imu"],"C18":["BAT_P","+Vin","tsr_dev"],"D18":["GND","GND","tsr_dev"],"E18":["5V","+Vout","tsr_dev"],"B11":["BAT_P","+Vin","tsr_head"],"B10":["GND","GND","tsr_head"],"B9":["5V_HEAD","+Vout","tsr_head"],"B7":["5V_HEAD","5V","head"],"A7":["GND","GND","head"]},"traces":{"BAT_P":[["C13","C14","C15"],["C15","C16","C17","C18"],["B11","C11","C12","C13","D13","E13"]],"SDA":[["H5","G5","F5","E5","D5","C5","B5"],["H5","I5","J5","K5","L5","M5","M4","M3"]],"SCL":[["H6","G6","F6","E6","D6","C6","B6"],["H6","I6","J6","K6","L6","M6","N6","N5","N4","N3"]],"GND":[["H22","G22","F22","E22","D22","C22","B22","A22","A21","A20","A19","A18","A17","A16","A15","A14","A13","A12","A11","A10","A9","A8","A7","A6","A5","A4","B4"],["B4","C4"],["C4","D4"],["D22","D21","D20","D19","D18","D17","D16","D15","D14","E14","F14","F13"],["A15","B15"],["A10","B10"],["R22","Q22","P22","O22","O21","O20","O19","O18","O17","O16","O15","O14","O13","O12","O11","O10","O9","O8","O7","O6","O5","O4","O3"]],"3V3":[["H2","G2","F2","E2","D2","C2","B2","B3"],["B3","C3"],["C3","D3"],["H1","I1","J1","K1","L1","M1","N1","O1","P1","P2","P3"]],"TX":[["H10","G10","F10"]],"RX":[["H11","G11","F11"]],"BAT_TAP":[["H12","G12","F12","E12"]],"5V_HEAD":[["B9","B8","B7"]],"5V":[["H21","G21","G20","G19","G18","G17","F17","E17","E18"]]},"jumpers":[],"shadows":{"devkit":["H","R",0.4,22.6],"imu":[7.5,15.5,2.5,9.0],"tsr_dev":[0.6968503937007875,5.303149606299213,15.834645669291339,18.787401574803148],"tsr_head":[-1.1653543307086616,1.7874015748031495,7.696850393700787,12.303149606299213]}};
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const KIND = { "5V": "5v", GND: "gnd", "3V3": "3v3", SDA: "i2c", SCL: "i2c", 
+    TX: "uart", RX: "uart", BAT_TAP: "bat", BAT_P: "bat", "5V_HEAD": "5v" };
+  const NET = { "5v": ["--n-5v", "5 V"], gnd: ["--n-gnd", "GND"], "3v3": ["--n-3v3", "3V3"], i2c: ["--n-i2c", "I2C"],
+    uart: ["--n-uart", "Head UART"], bat: ["--n-bat", "Battery sense"] };
+  const colorOf = (net) => net && KIND[net] ? css(NET[KIND[net]][0]) : "#8a949b";
+  const COLS = "ABCDEFGHIJKLMNOPQR";
+  const P = 26, M = 52, NC = 18, NR = 22;
+  // back = the solder side, seen from behind: columns mirrored; its printed letters run the other way (front A = back X,
+  // front W = back B; the cut row is X on the front, A on the back). Column numbers: the same holes as on the front.
+  let back = false;
+  try { back = localStorage.getItem("ducky-wiring-back") === "1"; } catch (e) {}
+  const xm = (i) => M + (back ? NC - 1 - i : i) * P, s = () => (back ? -1 : 1);
+  const rowName = (r) => String.fromCharCode(back ? 65 + 23 - (r - 1) : 64 + r);
+  const cx = (c) => xm(COLS.indexOf(c)), cy = (r) => M + (r - 1) * P;
+  const at = (h) => [cx(h[0]), cy(parseInt(h.slice(1), 10))];
+  const ns = "http://www.w3.org/2000/svg";
+  const el = (parent, tag, attrs, text) => { const e = document.createElementNS(ns, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent.appendChild(e); return e; };
+  const lab = (h) => rowName(parseInt(h.slice(1), 10)) + (COLS.indexOf(h[0]) + 1);  // board naming: letters along the length
+  const corners = (p) => p.filter((h, i) => i === 0 || i === p.length - 1 || ((p[i - 1][0] === h[0]) !== (h[0] === p[i + 1][0])));
+
+  function drawBoard() {
+    const svg = document.getElementById("board"); svg.innerHTML = "";
+    const W = M + (NC - 1) * P + 40, H = M * 2 + (NR - 1) * P + 20;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+    el(svg, "rect", { x: M - 18, y: M - 18, width: (NC - 1) * P + 36, height: (NR - 1) * P + 36, rx: 6, fill: css("--board") });
+    for (let c = 0; c < NC; c++) el(svg, "text", { x: xm(c), y: M - 26, "text-anchor": "middle", "font-size": 11, fill: css("--muted") }, c + 1);
+    for (let r = 1; r <= NR; r++) el(svg, "text", { x: M - 26, y: cy(r) + 4, "text-anchor": "end", "font-size": 10, fill: css("--muted") }, rowName(r));
+    for (let c = 0; c < NC; c++) for (let r = 1; r <= NR; r++) el(svg, "circle", { cx: M + c * P, cy: cy(r), r: 3.2, fill: css("--board-hole") });
+    // traces (solder side), under everything
+    for (const [net, paths] of Object.entries(ROUTE.traces)) for (const p of paths) {
+      el(svg, "polyline", { points: p.map((h) => at(h).join(",")).join(" "), fill: "none", stroke: colorOf(net), "stroke-width": 7,
+        "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.55 }); }
+    // DevKit outline (translucent, so the traces and pins stay visible)
+    el(svg, "rect", { x: Math.min(cx("H"), cx("R")) - 15, y: cy(1) - 16, width: Math.abs(cx("R") - cx("H")) + 30, height: cy(22) - cy(1) + 32, rx: 4,
+      fill: css("--devkit"), opacity: 0.55 });
+    for (const x of [cx("J") + 6 * s(), cx("O") - 6 * s()]) el(svg, "rect", { x: x - 12, y: cy(22) + 8, width: 24, height: 16, rx: 3, fill: css("--muted") });
+    el(svg, "text", { x: (cx("H") + cx("R")) / 2 + 8 * s(), y: cy(17), "text-anchor": "middle", "font-size": 13, fill: css("--devkit-fg"), "font-weight": 500 }, "ESP32-S3 DevKit");
+    el(svg, "text", { x: (cx("H") + cx("R")) / 2 + 8 * s(), y: cy(17) + 18, "text-anchor": "middle", "font-size": 10, fill: css("--devkit-fg") }, "on 8.5 mm socket strips");
+    // GY-521 under the DevKit: 20.3 x 16.4 mm, pin row across row 3
+    // GY-521 under the DevKit (dashed); the two TSR 1-2450 stand on the component side (solid), "1" marks +Vin
+    for (const [key, name, labelRow, solid] of [["imu", "GY-521 (IMU)", 8], ["tsr_dev", "TSR DevKit", 19.6, 1], ["tsr_head", "TSR head", 12, 1]]) {
+      const [c0, c1, r0, r1] = ROUTE.shadows[key], x0 = Math.min(xm(c0), xm(c1)), x1 = Math.max(xm(c0), xm(c1));
+      el(svg, "rect", { x: x0, y: cy(r0), width: x1 - x0, height: cy(r1) - cy(r0), rx: 3, fill: solid ? css("--n-5v") : "none", "fill-opacity": 0.12,
+        stroke: solid ? css("--n-5v") : css("--devkit-fg"), "stroke-width": 1.6, "stroke-dasharray": solid ? "none" : "5 4" });
+      const tx = (x0 + x1) / 2, ty = cy(labelRow) + 4, narrow = x1 - x0 < 90;
+      el(svg, "text", { x: narrow ? x0 + 9 : tx, y: narrow ? (cy(r0) + cy(r1)) / 2 : ty, "text-anchor": "middle", "font-size": 10, fill: solid ? css("--fg") : css("--devkit-fg"), "font-weight": 600,
+        transform: narrow ? `rotate(-90 ${x0 + 9} ${(cy(r0) + cy(r1)) / 2})` : "" }, name); }
+    for (const [h, v] of Object.entries(ROUTE.pins)) if (v[1] === "+Vin" && v[2].startsWith("tsr")) { const [x, y] = at(h);
+      el(svg, "text", { x: x - 11 * s(), y: y - 7, "text-anchor": "middle", "font-size": 9, fill: css("--fg"), "font-weight": 700 }, "1"); }
+    // resistors
+    for (const [a, b, v] of [["E12", "E13", "100k"], ["F12", "F13", "33k"]]) { const [x1, y1] = at(a), [x2, y2] = at(b);
+      const x = Math.min(x1, x2) - 6, y = Math.min(y1, y2) - 6;
+      el(svg, "rect", { x, y, width: Math.abs(x2 - x1) + 12, height: Math.abs(y2 - y1) + 12, rx: 6, fill: "none", stroke: css("--fg"), "stroke-width": 1.4 });
+      el(svg, "text", { x: (x1 + x2) / 2 + (x1 === x2 ? 0 : 0), y: Math.max(y1, y2) + 18, "text-anchor": "middle", "font-size": 9, fill: css("--fg") }, v); }
+    // pins
+    for (const [h, [net, label, part]] of Object.entries(ROUTE.pins)) { const [x, y] = at(h);
+      if (part === "devkit") {
+        el(svg, "circle", { cx: x, cy: y, r: 5.5, fill: colorOf(net), stroke: css("--devkit-fg"), "stroke-width": 0.8 });
+        if (h[0] === "H") el(svg, "text", { x: x + 10 * s(), y: y + 4, "text-anchor": back ? "end" : "start", "font-size": 10, fill: net ? css("--devkit-fg") : "#8a949b" }, label);
+        continue; }
+      if (part.startsWith("r")) continue;
+      el(svg, "rect", { x: x - 6.5, y: y - 6.5, width: 13, height: 13, rx: 2, fill: colorOf(net), stroke: css("--panel"), "stroke-width": 1.2 }); }
+    // group labels on the left
+    const callout = (x, y, t, anchor = "middle", size = 9.5) => el(svg, "text", { x, y, "text-anchor": anchor, "font-size": size, fill: css("--fg"), "font-weight": 500 }, t);
+    ["PCA", "ToF", "spare"].forEach((t, i) => callout(cx("BCD"[i]), cy(1) + 4, t));
+    callout(cx("E"), cy(10) + 4, back ? "← head" : "head →", "middle");
+    callout(cx("D") + 6 * s(), cy(15) + 4, "bat", "middle");
+    callout(cx("D"), cy(7) + 4, "head 5V", "middle", 8.5);
+  }
+
+  function legend() {
+    document.getElementById("legend").innerHTML = Object.values(NET).map(([v, n]) => `<span><span class="dot" style="background:var(${v})"></span>${n}</span>`).join("");
+  }
+
+  function wireTable() {
+    const tb = document.querySelector("#wires tbody");
+    const rows = [];
+    for (const [net, paths] of Object.entries(ROUTE.traces)) {
+      const dk = Object.entries(ROUTE.pins).find(([h, v]) => v[0] === net && v[2] === "devkit" && h[0] === "H");
+      paths.forEach((p, i) => rows.push(`<tr><td><span class="dot" style="background:var(${NET[KIND[net]][0]})"></span>${net.replace("_", " ")}</td>`
+        + `<td class="mono">${i === 0 && dk ? dk[1][1] + " (" + lab(dk[0]) + ")" : ""}</td><td class="mono">${corners(p).map(lab).join(" → ")}</td></tr>`)); }
+    // colour rings of the plain (beige, 4-ring) resistors used, read with the gold ring on the right
+    const RING = { brown: "#7a4a24", black: "#111", yellow: "#f2d21b", orange: "#f08a1c", gold: "#c9a227" };
+    const rings = (cs) => `<span style="display:inline-flex;gap:2px;padding:2px 5px;border-radius:6px;background:#e8d6b0;vertical-align:middle;margin-right:6px">`
+      + cs.map((c) => `<span style="width:6px;height:14px;background:${RING[c]};display:inline-block"></span>`).join("") + `</span>${cs.join(" – ")}`;
+    rows.push(`<tr><td><span class="dot" style="background:var(--n-bat)"></span>100k</td><td>${rings(["brown", "black", "yellow", "gold"])}</td><td class="mono">${lab("E12")} – ${lab("E13")}, standing (battery + to the sense point)</td></tr>`);
+    rows.push(`<tr><td><span class="dot" style="background:var(--n-bat)"></span>33k</td><td>${rings(["orange", "orange", "orange", "gold"])}</td><td class="mono">${lab("F12")} – ${lab("F13")}, standing (sense point to GND)</td></tr>`);
+    tb.innerHTML = rows.join("");
+  }
+  function drawPower() {
+    const svg = document.getElementById("power"); svg.innerHTML = "";
+    const box = (x, y, w, h, t, s, stroke) => { el(svg, "rect", { x, y, width: w, height: h, rx: 8, fill: css("--panel"), stroke: css(stroke || "--line"), "stroke-width": 1.6 });
+      el(svg, "text", { x: x + w / 2, y: y + h / 2 - (s ? 3 : -4), "text-anchor": "middle", "font-size": 13, fill: css("--fg"), "font-weight": 600, "font-family": "var(--sans)" }, t);
+      if (s) el(svg, "text", { x: x + w / 2, y: y + h / 2 + 14, "text-anchor": "middle", "font-size": 10.5, fill: css("--muted") }, s); };
+    const line = (d, v, dash) => el(svg, "path", { d, fill: "none", stroke: css(v), "stroke-width": 2.4, "stroke-dasharray": dash || "none" });
+    const tag = (x, y, t, v) => el(svg, "text", { x, y, "font-size": 10.5, fill: css(v || "--muted") }, t);
+    box(14, 118, 100, 56, "NP-F550", "7.2–8.4 V, 2S");
+    box(120, 124, 46, 44, "Fuse", "optional");
+    box(172, 124, 78, 44, "Switch", "");
+    box(310, 30, 150, 56, "UBEC", "jumper 5.2 V (later 6.0)", "--n-5v");
+    box(310, 186, 150, 44, "TSR 1-2450", "DevKit, 1 A", "--n-5v");
+    box(310, 242, 150, 44, "TSR 1-2450", "head + amp, 1 A", "--n-5v");
+    box(530, 30, 210, 56, "PCA9685 V+ terminal", "15 servos, 1000 µF on board");
+    box(530, 180, 210, 30, "DevKit 5V pin", "");
+    box(530, 216, 210, 30, "Head ESP32-S3-CAM 5V", "");
+    box(530, 252, 210, 30, "MAX98357A VIN (in the head)", "");
+    box(310, 118, 150, 44, "Divider 100k / 33k", "");
+    line("M114 146 L120 146", "--n-5v"); line("M166 146 L172 146", "--n-5v");
+    line("M250 146 L280 146 L280 58 L310 58", "--n-5v"); line("M280 146 L280 264 L310 264", "--n-5v"); line("M280 208 L310 208", "--n-5v");
+    line("M280 140 L310 140", "--n-bat");
+    line("M460 50 L530 50", "--n-5v"); line("M460 66 L530 66", "--n-5v"); tag(470, 44, "2 plugs, same rail");
+    line("M460 208 L500 208 L500 195 L530 195", "--n-5v"); line("M460 264 L500 264 L500 231 L530 231", "--n-5v"); line("M500 264 L500 267 L530 267", "--n-5v"); tag(470, 296, "head + amp: one neck lead, split at the head board", "--muted");
+    line("M460 140 L500 140", "--n-bat"); tag(504, 144, "→ GPIO8 (≤ 2.1 V)", "--n-bat");
+    tag(14, 205, "GND: battery −, UBEC −, both TSR,"); tag(14, 220, "DevKit, PCA, amp, head: all common");
+    tag(14, 22, "Solder the input wires; the fuse sits right at battery +, the switch cuts all branches.");
+  }
+
+  function drawCase() {
+    const svg = document.getElementById("case"); svg.innerHTML = "";
+    const k = 4.0, X = (x) => 120 + (x + 75) * k, Z = (z) => 30 + (16 - z) * k;
+    const r = (x0, x1, z0, z1, v, o = 1, t, dash) => { el(svg, "rect", { x: X(x0), y: Z(z1), width: (x1 - x0) * k, height: (z1 - z0) * k, rx: 3,
+      fill: css(v), opacity: o, stroke: dash ? css(v) : "none", "stroke-dasharray": dash || "none" }); if (t) el(svg, "text", { x: X((x0 + x1) / 2), y: Z((z0 + z1) / 2) + 4, "text-anchor": "middle", "font-size": 10.5, fill: css("--fg") }, t); };
+    // case shell (V2.10, electronics_case_v210.py): tray from the holder back to the lid, section at y = 0
+    el(svg, "path", { d: `M${X(-35.2)} ${Z(11.7)} L${X(-62)} ${Z(11.7)} Q${X(-65.2)} ${Z(11.7)} ${X(-65.2)} ${Z(8)} L${X(-65.2)} ${Z(-62.7)} Q${X(-65.2)} ${Z(-66.4)} ${X(-62)} ${Z(-66.4)} L${X(-35.2)} ${Z(-66.4)}`,
+      fill: "none", stroke: css("--copper"), "stroke-width": 3 });
+    el(svg, "line", { x1: X(-36.2), y1: Z(11.7), x2: X(-36.2), y2: Z(-66.4), stroke: css("--copper"), "stroke-width": 3 });
+    r(-67.2, -65.2, -66.4, 11.7, "--copper", 0.55);
+    r(-33, -9.3, -71, 5.3, "--line", 0.6, "battery");
+    r(-42.3, -40.7, -40.3, 9.7, "--board", 1); el(svg, "text", { x: X(-39), y: Z(-36), "font-size": 10, fill: css("--fg") }, "perfboard");
+    r(-50.8, -42.3, -20.4, 7.6, "--line", 0.5); r(-58.2, -50.8, -20.4, 7.6, "--devkit", 0.9);
+    el(svg, "text", { x: X(-54.5), y: Z(-6.4), "text-anchor": "middle", "font-size": 10, fill: css("--devkit-fg"), transform: `rotate(-90 ${X(-54.5)} ${Z(-6.4)})` }, "DevKit");
+    r(-47, -44.8, -13.2, 5, "--n-3v3", 0.8);
+    r(-62.2, -37.5, -43.9, -42.3, "--n-i2c", 0.9); el(svg, "text", { x: X(-49), y: Z(-39.5), "text-anchor": "middle", "font-size": 10, fill: css("--fg") }, "PCA9685 (chip side down)");
+    r(-62, -54.4, -60.9, -43.9, "--n-gnd", 0.3); el(svg, "text", { x: X(-58.2), y: Z(-52), "text-anchor": "middle", "font-size": 10, fill: css("--fg"), transform: `rotate(-90 ${X(-58.2)} ${Z(-52)})` }, "plugs");
+        r(-65.2, -59.2, -38, -4, "--n-5v", 0.45); el(svg, "text", { x: X(-62.2), y: Z(-21), "text-anchor": "middle", "font-size": 10, fill: css("--fg"), transform: `rotate(-90 ${X(-62.2)} ${Z(-21)})` }, "UBEC on the lid");
+    el(svg, "text", { x: X(-45), y: Z(-74), "text-anchor": "middle", "font-size": 11, fill: css("--muted") }, "servo leads out through the floor, battery leads in at the top front; USB-C and switches in the right wall");
+    el(svg, "text", { x: X(-10), y: Z(16), "text-anchor": "end", "font-size": 11, fill: css("--muted") }, "front of the duck →");
+    el(svg, "text", { x: X(-70), y: Z(16), "font-size": 11, fill: css("--muted") }, "← lid");
+    el(svg, "text", { x: X(-45.9), y: Z(9), "text-anchor": "middle", "font-size": 9, fill: css("--fg") }, "IMU");
+  }
+
+  function flipUi() {
+    const b = document.getElementById("flip");
+    b.setAttribute("aria-pressed", back ? "true" : "false");
+    b.textContent = back ? "Component side" : "Solder side (mirrored)";
+    document.getElementById("flipnote").textContent = back
+      ? "Solder side, seen from behind: DevKit on the left, the back's own row letters (X at the top, front A = back X). Board and trace table use these names; the text above uses the front names."
+      : "Component side, seen from the front (the traces lie on the back, drawn see-through).";
+  }
+  document.getElementById("flip").addEventListener("click", () => {
+    back = !back;
+    try { localStorage.setItem("ducky-wiring-back", back ? "1" : "0"); } catch (e) {}
+    all();
+  });
+  const all = () => { flipUi(); legend(); drawPower(); drawBoard(); wireTable(); drawCase(); };
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", all);
+  new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  all();
+})();
+</script>
