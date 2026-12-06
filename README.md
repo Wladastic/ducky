@@ -8,8 +8,8 @@
 > [!WARNING]
 > **Work in progress, experimental.** Ducky does not walk yet; problems turned up in the first real tests.
 > The electronics are still being improved: the trunk perfboard works, but whether the chosen PWM board (PCA9685)
-> and power setup are good enough for 15 servos is not confirmed yet. Some printed neck and hip parts break and are
-> being redesigned.
+> and power setup are good enough for 15 servos is not confirmed yet. Neck and hip parts that broke in the first tests
+> are repaired; the neck parts are being reinforced.
 > **[Click here for the current status →](STATUS.md)**
 
 An XGO-Duck build with cheaper Miuzei MF90 servos and an ESP32-S3 board (or two with camera) instead of the Arduino UNO Q and Feetech servos.
