@@ -1,8 +1,8 @@
 # Ducky
 
 <p align="center">
-  <img src="docs/images/ducky_front.jpg" alt="Ducky, front view" width="380">
-  <img src="docs/images/ducky_back.jpg" alt="Ducky, back view with the electronics backpack" width="380">
+  <img src="docs/images/ducky_front_wip.jpg" alt="Ducky, front view" width="380">
+  <img src="docs/images/ducky_back_wip.jpg" alt="Ducky, back view with the electronics backpack" width="380">
 </p>
 
 > [!WARNING]
@@ -45,7 +45,7 @@ Based on Luwu Dynamics' [xgoduck_hardware](https://github.com/LuwuDynamics/xgodu
     <td align="center">The map the duck builds from its distance sensor</td>
   </tr>
   <tr>
-    <td><img src="docs/images/ducky_electronics.jpg" alt="Electronics backpack with ESP32-S3 DevKit and perfboard"></td>
+    <td><img src="docs/images/ducky_electronics_wip.jpg" alt="Electronics backpack with ESP32-S3 DevKit and perfboard"></td>
     <td><img src="docs/images/perfboard.png" alt="Perfboard layout"></td>
   </tr>
   <tr>
