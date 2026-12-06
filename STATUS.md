@@ -11,8 +11,8 @@
 
 ## Open problems
 - **Power:** the 2S pack sags under the load of 15 servos and the battery guard puts the duck to sleep. Being measured.
-- **Servos / PWM board:** two MF90 started spinning like motors (neck, left leg). Cause found: the battery was
-  empty and the servos got too little voltage. Whether the PWM board (PCA9685) is good enough for 15 servos is not
+- **Servos / PWM board:** two MF90 started spinning like motors (neck, left leg). Cause: the battery was empty
+  and loose plug connections dropped the supply voltage; the connections are soldered now. Whether the PWM board (PCA9685) is good enough for 15 servos is not
   confirmed yet; the electronics may still change.
 - **Neck:** the head pitch part (`HEAD_PIT`) and the neck output disc broke and are repaired. A stronger version of
   both is being designed, because they carry the whole weight of the head.
