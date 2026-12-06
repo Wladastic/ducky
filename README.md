@@ -24,6 +24,9 @@ Based on Luwu Dynamics' [xgoduck_hardware](https://github.com/LuwuDynamics/xgodu
 
 Copyright © 2026 Wladastic ([github.com/Wladastic](https://github.com/Wladastic)).
 
+Do not remove the copyright notice or present this project, or parts of it, as your own work. Forks and remixes
+must credit this repository and state what was changed.
+
 - Everything in this repository except `training/` (hardware, generators, firmware, app, docs) is licensed under
   [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (full text in [`LICENSE`](LICENSE)):
   - **Attribution:** credit this project (link to this repository) and Luwu Dynamics, and indicate your changes.
