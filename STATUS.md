@@ -16,6 +16,8 @@
   confirmed yet; the electronics may still change.
 - **Neck:** the head pitch part (`HEAD_PIT`) and the neck output disc broke and are repaired. A stronger version of
   both is being designed, because they carry the whole weight of the head.
+- **STL files:** not final yet. Some parts are still too weak or need fitting; each new print set
+  (`Ducky_V2.<n>/CHANGES.md`) lists what changed.
 - **Head:** distance sensor (ToF) not connected yet; the head leads through the neck need softer wire.
 
 Details and build log: [`hardware/OPEN_POINTS.md`](hardware/OPEN_POINTS.md).

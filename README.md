@@ -10,6 +10,7 @@
 > The electronics are still being improved: the trunk perfboard works, but whether the chosen PWM board (PCA9685)
 > and power setup are good enough for 15 servos is not confirmed yet. Neck and hip parts that broke in the first tests
 > are repaired; the neck parts are being reinforced.
+> The STL files are not final yet: parts can still break, need fitting or change in the next print set.
 > **[Click here for the current status →](STATUS.md)**
 
 An XGO-Duck build with cheaper Miuzei MF90 servos and an ESP32-S3 board (or two with camera) instead of the Arduino UNO Q and Feetech servos.
