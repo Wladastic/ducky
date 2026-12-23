@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+hardware/generators/
+local/
+*.3mf
+experiments/
+hardware/wiring/route_board.py
+hardware/wiring/route.json
+training/sync-from-rl.sh
